@@ -58,3 +58,6 @@ verify-*.png
 mob-*.png
 desk-*.png
 phone-*.png
+
+# resized photo copies, made by scripts/build-photos.mjs on each build
+/public/_photos/

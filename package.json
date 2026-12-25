@@ -2,10 +2,12 @@
   "name": "tmp-app",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@11.5.3",
   "scripts": {
     "dev": "tinacms dev -c \"next dev\"",
-    "build": "tinacms build --local --skip-cloud-checks && next build",
-    "start": "next start",
+    "build": "tinacms build --local --skip-cloud-checks && node scripts/build-photos.mjs && next build",
+    "build:cloud": "tinacms build --skip-cloud-checks && node scripts/build-photos.mjs && next build",
+    "start": "pnpm dlx wrangler dev",
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest"

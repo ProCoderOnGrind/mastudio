@@ -1,41 +1,26 @@
 import type { NextConfig } from "next";
+import { DEFAULT_QUALITY, LOGO_WIDTH, PHOTO_WIDTHS, VIEWER_QUALITY } from "./lib/photoVariants.mjs";
 
 const nextConfig: NextConfig = {
+  // Plain files in out/, so any static host can serve the site.
+  output: "export",
+
   // Allow a phone on the same Wi-Fi to load the dev server's client assets.
   // Without this, Next 16 blocks cross-origin dev requests, so the page HTML
   // loads but the intro animation and project reveals (client JS) never run.
   allowedDevOrigins: ["192.168.1.44", "192.168.1.*", "192.168.56.1"],
 
-  // An article that closes on a video falls back to YouTube's own poster frame
-  // when no cover image was uploaded for it. Without this the optimizer
-  // refuses the host and the image fails to load.
+  // Photos are resized once at build time (scripts/build-photos.mjs) instead of
+  // on request: the host's image service has a monthly quota, and running out
+  // of it took the whole site offline in December 2026.
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" }],
-    // Next 16 only serves qualities listed here. 75 is the default the grid
-    // uses; 90 is the project viewer's, where the photo is the whole screen
-    // and has to look like the original.
-    qualities: [75, 90],
-    // Optimised photos are kept for 31 days instead of 4 hours. On a site with
-    // modest traffic a 4-hour cache is cold for most visitors, who then wait
-    // while a multi-megabyte original is re-encoded. CMS uploads get new file
-    // names, so a longer cache doesn't serve stale photos.
-    minimumCacheTTL: 2678400,
-  },
-
-  // Baseline hardening for a static marketing site. SAMEORIGIN (not DENY) so
-  // the Tina admin's visual-editing iframe keeps working.
-  async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-        ],
-      },
-    ];
+    // `pnpm dev` shows the originals; the copies only exist after a build.
+    unoptimized: process.env.NODE_ENV === "development",
+    loader: "custom",
+    loaderFile: "./lib/imageLoader.ts",
+    deviceSizes: PHOTO_WIDTHS,
+    imageSizes: [LOGO_WIDTH],
+    qualities: [DEFAULT_QUALITY, VIEWER_QUALITY],
   },
 };
 

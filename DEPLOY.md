@@ -14,6 +14,40 @@ free accounts and connect them. **~15 minutes, one time.**
 
 ---
 
+## Hosting on Cloudflare
+
+The site builds to plain files in `out/`, which Cloudflare Workers serves for free
+with no traffic limit. Photos are resized during the build, so no paid image
+service is involved. This replaces Step 3 below; Steps 1, 2 and 4 are the same.
+
+Cloudflare builds what is on GitHub, so these changes have to be on `master` first.
+Always deploy through that build: an `out/` folder built on Windows gets some file
+names wrong (a Next.js bug), which slows page changes.
+
+1. In the Cloudflare dashboard: **Workers & Pages → Create → import a repository**,
+   and pick this repo.
+2. Name the Worker `mastudio` (it must match `wrangler.jsonc`), then set:
+   | Setting | Value |
+   |---|---|
+   | Build command | `pnpm build:cloud` |
+   | Deploy command | `npx wrangler deploy` |
+3. Under **Settings → Build → Build variables and secrets** add
+   `NEXT_PUBLIC_TINA_CLIENT_ID`, `TINA_TOKEN` and `NEXT_PUBLIC_TINA_BRANCH`
+   (`master`), with the values from Step 2.
+4. Turn on the **build cache** in the same place. Without it every CMS edit resizes
+   every photo again.
+5. Add the `*.workers.dev` address to the Tina project's **Site URLs**, and check the
+   site and `/admin/index.html` there.
+6. Only then move the domain. Using `mastudio.al` means changing its nameservers to
+   Cloudflare's, and **the studio's email runs on the same domain**: before
+   switching, compare every DNS record Cloudflare imported (MX, SPF, DKIM, DMARC,
+   autodiscover) with the ones at host.al. A missing one stops email.
+
+Limits to keep in mind: 25 MB per file and 20,000 files. A larger upload fails the
+build, and the previous version of the site stays online.
+
+---
+
 ## Step 1 — Put the repo on GitHub
 
 1. Go to <https://github.com/new>. Create an **empty** repo (no README/.gitignore/license).

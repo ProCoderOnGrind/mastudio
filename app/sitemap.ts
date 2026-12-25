@@ -4,6 +4,8 @@ import { CATEGORIES } from "@/data/categories";
 import { POSTS, postsWithPages } from "@/data/posts";
 import { absoluteUrl } from "@/lib/site";
 
+export const dynamic = "force-static";
+
 /**
  * Generated sitemap covering every public route: the marketing pages, each
  * project category, each project, and the blog.

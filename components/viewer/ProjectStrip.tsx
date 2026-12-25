@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { tinaField } from "tinacms/dist/react";
 import { nextProject, type Project } from "@/data/projects";
 import { hasDescription } from "@/lib/projectDescription";
+import { VIEWER_QUALITY } from "@/lib/photoVariants.mjs";
 import { projectImageAlt } from "@/lib/projectSeo";
 import ProjectDetails from "./ProjectDetails";
 
@@ -280,7 +281,8 @@ function MobileCover({
 }
 
 /**
- * A project photo, served through Next's image optimiser.
+ * A project photo, served as one of the resized copies
+ * scripts/build-photos.mjs makes.
  *
  * The originals are up to 16 MB / 4961px; the viewer used to load them as-is,
  * all at once, so a phone pulled tens of megabytes before the first photo
@@ -294,8 +296,6 @@ function MobileCover({
  * ahead of time, and a plain <img> keeps their natural aspect ratio in the
  * mobile cards without a fixed-ratio box cropping or letterboxing them.
  */
-const PHOTO_QUALITY = 90;
-
 function ViewerPhoto({
   src,
   alt,
@@ -311,7 +311,7 @@ function ViewerPhoto({
   tinaTarget?: string;
 }) {
   const img = {
-    ...getImageProps({ src, alt, fill: true, sizes: "100vw", quality: PHOTO_QUALITY }).props,
+    ...getImageProps({ src, alt, fill: true, sizes: "100vw", quality: VIEWER_QUALITY }).props,
     // `fill` positions the image absolutely; these layouts size it themselves.
     style: undefined,
   };

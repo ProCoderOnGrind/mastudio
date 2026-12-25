@@ -1,43 +1,21 @@
-import Link from "next/link";
 import type { Metadata } from "next";
-import BlogList from "@/components/blog/BlogList";
-import { ArticleProvider } from "@/components/blog/ArticleContext";
-import ArticleModal from "@/components/blog/ArticleModal";
-import {
-  POSTS,
-  POST_CATEGORIES,
-  postsByCategory,
-  isPostCategory,
-  postCategoryLabel,
-  hasPostPage,
-} from "@/data/posts";
+import BlogBrowser from "@/components/blog/BlogBrowser";
+import { POSTS, postCategoryLabel, hasPostPage } from "@/data/posts";
 import { absoluteUrl, SITE_NAME } from "@/lib/site";
-import { pageMetadata } from "@/lib/seo";
+import { BLOG_TITLE, pageMetadata } from "@/lib/seo";
 import { youtubeEmbedUrl, youtubeThumbnail, youtubeWatchUrl } from "@/lib/youtube";
 
 const BLOG_DESCRIPTION =
   "News, awards, lectures and events from MA Studio & Partners — architecture, urban planning, landscape and interior design based in Tirana, Albania.";
 
-export async function generateMetadata({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string }>;
-}): Promise<Metadata> {
-  const { category } = await searchParams;
-  const active = category && isPostCategory(category) ? category : null;
-
-  const title = active
-    ? `${postCategoryLabel(active)} — Blog`
-    : "Blog — News, Awards & Lectures";
-  const description = active
-    ? `${postCategoryLabel(active)} from MA Studio & Partners — architecture, urban planning, landscape and interior design in Tirana, Albania.`
-    : BLOG_DESCRIPTION;
-
-  // Every filter view collapses onto /blog: same document, subset of rows.
-  // Without this the four category URLs compete with the index for the same
-  // terms and split its ranking signals.
-  return pageMetadata({ title, description, path: "/blog" });
-}
+// Every filter view collapses onto /blog: same document, subset of rows.
+// Without this the four category URLs compete with the index for the same
+// terms and split its ranking signals.
+export const metadata: Metadata = pageMetadata({
+  title: BLOG_TITLE,
+  description: BLOG_DESCRIPTION,
+  path: "/blog",
+});
 
 /**
  * Structured data for the listing. Each entry becomes a BlogPosting, and a post
@@ -87,32 +65,13 @@ function blogSchema() {
   };
 }
 
-export default async function BlogPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string }>;
-}) {
-  const { category } = await searchParams;
-  const active = category && isPostCategory(category) ? category : null;
-
-  let list;
+export default async function BlogPage() {
+  let tina;
   if (process.env.NODE_ENV === "development") {
     const { client } = await import("@/tina/__generated__/client");
     const res = await client.queries.posts({ relativePath: "posts.json" });
-    const BlogListEditable = (await import("@/components/tina/BlogListEditable")).default;
-    list = (
-      <BlogListEditable
-        activeCategory={active}
-        tina={{ query: res.query, variables: res.variables, data: res.data }}
-      />
-    );
-  } else {
-    const posts = active ? postsByCategory(active) : POSTS;
-    list = <BlogList posts={posts} />;
+    tina = { query: res.query, variables: res.variables, data: res.data };
   }
-
-  const chipBase =
-    "label inline-flex items-center border border-hairline px-3 py-2.5 transition-colors md:py-1.5";
 
   return (
     <div>
@@ -121,43 +80,7 @@ export default async function BlogPage({
         // Static, author-controlled content — no user input reaches this string.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema()) }}
       />
-
-      {/* The design opens straight on the filter row and the hero photo, so the
-          page's one h1 is carried for crawlers and screen readers without
-          altering that layout. */}
-      <h1 className="sr-only">
-        {active ? `${postCategoryLabel(active)} — MA Studio & Partners blog` : "MA Studio & Partners blog — news, awards, lectures and events"}
-      </h1>
-
-      <nav className="no-scrollbar flex gap-2 overflow-x-auto px-5 pt-8 pb-5 md:pt-10" aria-label="Filter posts by category">
-        <Link
-          href="/blog"
-          aria-current={!active ? "true" : undefined}
-          className={`${chipBase} ${!active ? "border-black bg-black text-white" : "hover:bg-black hover:text-white"}`}
-        >
-          All
-        </Link>
-        {POST_CATEGORIES.map((c) => {
-          const isActive = active === c.key;
-          return (
-            <Link
-              key={c.key}
-              href={`/blog?category=${c.key}`}
-              aria-current={isActive ? "true" : undefined}
-              className={`${chipBase} ${isActive ? "border-black bg-black text-white" : "hover:bg-black hover:text-white"}`}
-            >
-              {c.label}
-            </Link>
-          );
-        })}
-      </nav>
-
-      {/* The provider wraps the rows so a click opens the article over the
-          listing; the standalone /blog/<slug> page stays the crawlable copy. */}
-      <ArticleProvider>
-        <div className="mt-2">{list}</div>
-        <ArticleModal />
-      </ArticleProvider>
+      <BlogBrowser tina={tina} />
     </div>
   );
 }

@@ -22,6 +22,10 @@ const DESCRIPTION_BUDGET = 158;
 
 const SUFFIX = ` | ${SITE_NAME}`;
 
+/** Used by the page's metadata and by its filter row, which swaps the title. */
+export const HOME_TITLE = "Architecture Studio in Tirana";
+export const BLOG_TITLE = "Blog — News, Awards & Lectures";
+
 /** The studio's generated share card (app/opengraph-image.tsx). */
 export const DEFAULT_OG_IMAGE = {
   url: "/opengraph-image",

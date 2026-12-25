@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/site";
 
+export const dynamic = "force-static";
+
 /**
  * robots.txt. Crawling is open for the public site; the Tina admin bundle and
  * the internal design/motion lab routes are kept out of the index, and the

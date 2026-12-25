@@ -4,9 +4,10 @@ import { defineConfig } from "tinacms";
 // On a host (e.g. Vercel) set NEXT_PUBLIC_TINA_CLIENT_ID + TINA_TOKEN to enable
 // the hosted Tina Cloud admin, which commits edits to the connected Git branch.
 export default defineConfig({
-  // On Vercel, VERCEL_GIT_COMMIT_REF is the deployed branch automatically.
+  // The host's own variable for the deployed branch: Cloudflare's, then Vercel's.
   branch:
     process.env.NEXT_PUBLIC_TINA_BRANCH ||
+    process.env.WORKERS_CI_BRANCH ||
     process.env.VERCEL_GIT_COMMIT_REF ||
     "master",
   clientId: process.env.NEXT_PUBLIC_TINA_CLIENT_ID || null,
